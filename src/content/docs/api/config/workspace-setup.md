@@ -75,6 +75,16 @@ without removing dozens of fields you don't want. Seven workspaces were built
 this way and then given sections, fields, a descriptor, tab names,
 relationships, and a workflow by API.
 
+**A clone inherits the source's `displayOrder` and `description`** unless you
+send your own (confirmed live 2026-12-01). The order is the source's position
+in *its* category, so several clones placed in one new category ended up with
+the same order (four at `1`, three at `5`), and shells cloned from a template
+workspace carried its description ("…part of the Change Management app…").
+A `description` sent in the clone body is stored. Sending `displayOrder` in the
+clone body is untested; a `PATCH` on the workspace afterwards is the known
+route. Reordering the workspaces in the admin UI rewrote them to a clean
+1 to n.
+
 What a clone **never** copies: **role permissions** and the **workflow**. The
 copy's pending tasks still listed "Create roles and assign them to groups" and
 "Upload a workflow", and v3 `workflows/1/states` on the copy returned `204`. A
@@ -244,7 +254,49 @@ use the name-only form for anything you plan to keep.
 The request below is what the admin UI sends. It is the same route as before
 (`POST /{context}/v1/categories`), just with the complete body. Captured from
 the admin UI's network traffic on 2026-11-20 (two creates, same shape each
-time). I haven't replayed it independently from a script.
+time). The full three-field body has not been replayed from a script. A script
+create with `name` and `icon` but no `displayOrder` was run on 2026-12-01, and
+it shows what the missing order does (next block).
+
+:::danger[Confirmed live — 2026-12-01: a category with no display order lands in the wrong place]
+`POST { "name": "…", "icon": { "icon": "…" } }` returned `201` with the icon
+stored and `displayOrder: null`. Two categories on the tenant were in that
+state; every other category had an order from 1 to 33.
+
+- **What it looked like:** in the workspaces menu, the workspaces of the two
+  null-order categories appeared together as if they shared one category.
+  Moving them by hand in the admin UI did not separate them. (Seen in the UI
+  by the tenant admin, not measured by API.)
+- **What the APIs said:** the Configuration API and v3 both reported the right
+  category for every workspace, so membership was never wrong. The only
+  difference from a healthy category was the null order. `GET /api/v3/workspaces`
+  returned the workspaces of the null-order categories **first**, ahead of the
+  category with `displayOrder: 1`.
+- **Fix:** `PATCH /{context}/v1/categories/{id}` with
+  `{ "id", "name", "icon", "displayOrder" }`, using the highest existing order
+  plus one, returned `200`. The v3 list then returned those categories last, and
+  the admin confirmed the menu was right.
+- **So:** always send `displayOrder` on create, or `PATCH` it straight after.
+  Check for `displayOrder: null` in `GET /{context}/v1/categories` when
+  workspaces show up in the wrong group.
+:::
+
+:::caution[Seen once — 2026-12-01: category IDs changed]
+Three categories had new IDs a few hours to days after they were created by
+API (for example `952` became `986`), and the old IDs were gone. Their
+workspaces pointed at the new IDs. The admin had rearranged workspaces in the
+admin UI in between, which is the likely trigger, but the cause was not
+isolated. Don't store a category ID across sessions: look the category up by
+name.
+:::
+
+Where each API keeps the category, checked on the same day:
+
+| API | What it reports |
+|---|---|
+| Configuration API `GET /{context}/v1/workspaces` | `category.id` and the workspace's own `displayOrder` within the category |
+| v3 `GET /api/v3/workspaces` | `category` as `{ name, icon }` only (no ID, no order), plus the workspace `displayOrder` |
+| Legacy `GET /api/rest/v1/workspaces` | A `category` field that holds the **workspace type** name (for example "Revision Controlled Workspace"), not the menu category |
 
 ```http
 POST https://api.aps.usa.autodesk.com/plm360-ft/v1/categories

@@ -78,7 +78,7 @@ The primary modern surface.
 | `GET` | `/api/v3/users/@me/dashboard-charts` | [Reports, Dashboards, Bookmarks, and Recently-Viewed](/api/v3/reports-dashboards/) |
 | `GET` | `/api/v3/users/@me/outstanding-work` | [Reports, Dashboards, Bookmarks, and Recently-Viewed](/api/v3/reports-dashboards/) |
 | `GET` | `/api/v3/users/@me/recently-viewed` | [Reports, Dashboards, Bookmarks, and Recently-Viewed](/api/v3/reports-dashboards/) |
-| `GET` | `/api/v3/workspaces` | [API Versions: v1, v2, and v3](/concepts/versioning/) |
+| `GET` | `/api/v3/workspaces` | [Workspace setup (v1)](/api/config/workspace-setup/) |
 | `GET` | `/api/v3/workspaces?offset={n}&limit={n}` | [Workspaces](/api/v3/workspaces/) |
 | `GET` | `/api/v3/workspaces?offset=&limit=` | [Pagination](/concepts/pagination/) |
 | `GET` | `/api/v3/workspaces?offset=0&limit=200` | [Admin and Config](/guides/admin-and-config/) |
@@ -213,7 +213,7 @@ Legacy, but still load-bearing for several operations, including workflow defini
 | `DELETE` | `/api/rest/v1/users/{userId}/groups/{groupId}` | [Users, Groups, and Roles](/api/v3/users-groups-roles/) |
 | `PUT` | `/api/rest/workflows/{ws}` | [Workflow definitions](/api/config/workflow-definitions/) |
 | `GET` | `/api/rest/workflows/{ws}.json` | [Workflow definitions](/api/config/workflow-definitions/) |
-| `GET` | `/api/rest/v1/workspaces` | [Workspaces](/api/v3/workspaces/) |
+| `GET` | `/api/rest/v1/workspaces` | [Workspace setup (v1)](/api/config/workspace-setup/) |
 | `GET` | `/api/rest/v1/workspaces/{id}/items` | [Pagination](/concepts/pagination/) |
 | `POST` | `/api/rest/v1/workspaces/{ws}/items` | [Items](/api/v3/items/) |
 | `GET` | `/api/rest/v1/workspaces/{ws}/items?includeRelationships=true` | [BOM](/api/v3/bom/) |
@@ -290,6 +290,7 @@ Undocumented workspace-configuration API on the APS gateway (for example `api.ap
 | `GET` | `/{context}/v1/users/{userId}/delegable-workspaces?offset=0&limit=max` | [Delegations (v1)](/api/config/delegations/) |
 | `GET` | `/{context}/v1/validators` | [Configuration API (v1)](/api/config/configuration-api/) |
 | `GET` | `/{context}/v1/workspace-types` | [Configuration API (v1)](/api/config/configuration-api/) |
+| `GET` | `/{context}/v1/workspaces` | [Workspace setup (v1)](/api/config/workspace-setup/) |
 | `POST` | `/{context}/v1/workspaces` | [Configuration API (v1)](/api/config/configuration-api/) |
 | `GET` | `/{context}/v1/workspaces?offset={n}&limit={n}` | [Configuration API (v1)](/api/config/configuration-api/) |
 | `GET` | `/{context}/v1/workspaces?offset=0&limit=100` | [Recipe: create a missing field](/recipes/create-a-missing-field/) |
@@ -316,4 +317,4 @@ Undocumented workspace-configuration API on the APS gateway (for example `api.ap
 | `GET` | `/{context}/v1/workspaces/{ws}/tabs` | [Configuration API (v1)](/api/config/configuration-api/) |
 | `PUT` | `/{context}/v1/workspaces/{ws}/tabs` | [Workspace setup (v1)](/api/config/workspace-setup/) |
 
-_276 endpoints across 4 surfaces._
+_277 endpoints across 4 surfaces._

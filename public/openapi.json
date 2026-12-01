@@ -689,6 +689,44 @@
         }
       }
     },
+    "/api/v3/workspaces": {
+      "get": {
+        "tags": [
+          "Workspace setup (v1)"
+        ],
+        "summary": "GET /api/v3/workspaces",
+        "description": "Documented in **Workspace setup (v1)** — https://autogusx.github.io/fusion-manage-plm-docs/api/config/workspace-setup/",
+        "externalDocs": {
+          "description": "Workspace setup (v1)",
+          "url": "https://autogusx.github.io/fusion-manage-plm-docs/api/config/workspace-setup/"
+        },
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Success. Status codes vary by operation and are not uniform across this API (e.g. item create returns 201 with an empty body and a Location header; workflow transitions return 303). See the linked page."
+          }
+        }
+      }
+    },
+    "/api/rest/v1/workspaces": {
+      "get": {
+        "tags": [
+          "Workspace setup (v1)"
+        ],
+        "summary": "GET /api/rest/v1/workspaces",
+        "description": "Documented in **Workspace setup (v1)** — https://autogusx.github.io/fusion-manage-plm-docs/api/config/workspace-setup/",
+        "externalDocs": {
+          "description": "Workspace setup (v1)",
+          "url": "https://autogusx.github.io/fusion-manage-plm-docs/api/config/workspace-setup/"
+        },
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Success. Status codes vary by operation and are not uniform across this API (e.g. item create returns 201 with an empty body and a Location header; workflow transitions return 303). See the linked page."
+          }
+        }
+      }
+    },
     "/api/v2/classifications": {
       "get": {
         "tags": [
@@ -5899,61 +5937,6 @@
             "name": "workflowId",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "2XX": {
-            "description": "Success. Status codes vary by operation and are not uniform across this API (e.g. item create returns 201 with an empty body and a Location header; workflow transitions return 303). See the linked page."
-          }
-        }
-      }
-    },
-    "/api/rest/v1/workspaces": {
-      "get": {
-        "tags": [
-          "Workspaces"
-        ],
-        "summary": "GET /api/rest/v1/workspaces",
-        "description": "Documented in **Workspaces** — https://autogusx.github.io/fusion-manage-plm-docs/api/v3/workspaces/",
-        "externalDocs": {
-          "description": "Workspaces",
-          "url": "https://autogusx.github.io/fusion-manage-plm-docs/api/v3/workspaces/"
-        },
-        "parameters": [],
-        "responses": {
-          "2XX": {
-            "description": "Success. Status codes vary by operation and are not uniform across this API (e.g. item create returns 201 with an empty body and a Location header; workflow transitions return 303). See the linked page."
-          }
-        }
-      }
-    },
-    "/api/v3/workspaces": {
-      "get": {
-        "tags": [
-          "Workspaces"
-        ],
-        "summary": "GET /api/v3/workspaces",
-        "description": "Documented in **Workspaces** — https://autogusx.github.io/fusion-manage-plm-docs/api/v3/workspaces/",
-        "externalDocs": {
-          "description": "Workspaces",
-          "url": "https://autogusx.github.io/fusion-manage-plm-docs/api/v3/workspaces/"
-        },
-        "parameters": [
-          {
-            "name": "offset",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
             "schema": {
               "type": "string"
             }
