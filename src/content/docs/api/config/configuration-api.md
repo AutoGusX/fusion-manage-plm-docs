@@ -637,7 +637,8 @@ must not be null` otherwise), plus the picklist by system name:
 { "dataType": { "id": 20 }, "displayLength": 30, "picklist": { "systemName": "CUSTOM_LOOKUP_DEPARTMENT" } }
 ```
 
-Derived fields and most linking picklist types weren't tested.
+Most linking picklist types weren't tested. Derived fields can't be built here: see
+[Derived fields](#derived-fields-dont-create-them-here).
 
 :::tip[Confirmed live — 2026-11-20: field shapes from a 214-field build]
 - **Names are capped at 50 characters**, for fields and for sections. Longer
@@ -656,6 +657,57 @@ Derived fields and most linking picklist types weren't tested.
 - Create the auto-number field before setting the descriptor; a descriptor
   `PUT` that names a field that doesn't exist yet fails.
 :::
+
+### Derived fields: don't create them here
+
+A derived field copies a value from the record chosen in a linking pick list
+field. It needs two things besides `"derived": true`: the pick list field it
+follows (the pivot) and the field it copies from the linked workspace (the
+source). The gateway doesn't expose either.
+
+:::danger[Confirmed live — 2026-12-03: a derived field made by API is corrupted]
+- `GET` returns `"pivotPicklist": null` and `"sourceField": null` for every
+  derived field, including ones that work.
+- `POST` with `"derived": true`, and a `PATCH` that switches a plain field to
+  `"derived": true`, both return success. The field is stored as derived with
+  **no source**.
+- Sending `"pivotPicklist": { "systemName": "<pick list>" }` and
+  `"sourceField": { "fieldId": "…", "workspace": { "id": … } }` passes
+  validation (`201` on create, `200` on `PATCH`) but stores nothing. Other
+  shapes are refused with `400`.
+- **Effect:** the field can't be opened in the admin field editor (it reports
+  an error), and once a user can see the field's section, `GET
+  /api/v3/workspaces/{ws}/items/{id}` returns `500 "Unknown error."` for every
+  record in the workspace. Each field value still reads one by one, and the v1
+  record read still works, so the cause is easy to miss.
+- **How to spot one:** `GET /api/v3/workspaces/{ws}/views/1/fields/{fieldId}`
+  shows `"derived": true` with no `derivedFieldSource`. A healthy derived field
+  names its pivot field there.
+- **Repair without deleting:** full-body `PATCH` with `"derived": false` and
+  `"editable": "ALWAYS"`. The setup log records the change, and the field opens
+  in the admin editor again as a plain field. Set it up as derived there, by
+  hand. The v3 record reads recovered about ten minutes after the `PATCH`, when
+  v3 caught up with the change.
+:::
+
+When copying a workspace's fields from one tenant to another, skip derived
+fields and list them as a manual step.
+
+:::caution[Observed: v3 field metadata lags these writes]
+After a field `PATCH`, the gateway's own `GET` shows the new values at once, but
+`/api/v3/workspaces/{ws}/views/1/fields/{fieldId}` kept showing the old
+`derived` flag, editability, and position for ten minutes or more. Don't judge
+a field write by a v3 read taken straight after it.
+:::
+
+### Matrix sections take their rows from field order
+
+Fields in a matrix section are laid out by `displayOrder`. Creating fields one
+by one at their target positions shifts the neighbours each time, so rows end up
+interleaved (seen 2026-12-03: one row of one cell and one of seven in a
+four-column matrix). Create the fields first, then set positions in ascending
+order, and check the row lengths with `GET
+/api/v3/workspaces/{ws}/sections/{sectionId}/matrices/1`.
 
 ## Picklists
 
@@ -853,7 +905,8 @@ neither are `bom-uoms` calls, but both are live; see their pages.
 
 - BOM, linked, and sourcing field **writes**. Grid field writes were confirmed
   for single-line text only
-- Derived, formula, and linking-picklist fields
+- Formula and linking-picklist fields. Derived fields were tested and can't be
+  created correctly (see above)
 - Data-type changes other than text to integer (refused) and text to paragraph
   (accepted), and any type change on a workspace with records
 - Shrinking a field's `length` on a workspace that holds data
